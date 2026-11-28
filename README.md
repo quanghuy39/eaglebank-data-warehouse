@@ -27,7 +27,7 @@ Hiện Airflow điều phối đoạn R2 → staging. Bước dbt được chạ
 
 ## Dữ liệu
 
-- Nguồn: Kaggle, `<link Kaggle>`
+- Nguồn: Kaggle, `https://www.kaggle.com/datasets/kabure/retail-bankingdemodata`
 - Bộ dữ liệu gồm 12 file CSV, pipeline sử dụng 11 file:
 
 | File CSV | Bảng staging |
