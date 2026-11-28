@@ -13,3 +13,16 @@ RUN pip install --no-cache-dir \
 #   postgres -> ghi lên Neon
 # Cài lúc build để mỗi lần chạy task không phải tải lại
 RUN python -c "import duckdb; con = duckdb.connect(); con.install_extension('httpfs'); con.install_extension('postgres')"
+
+# Cài dbt vào môi trường ảo (venv) riêng /opt/dbt-venv, KHÔNG cài chung với Airflow:
+# dbt-core cần pathspec < 0.13, còn Airflow đang dùng pathspec 1.1.1.
+# Cài chung thì pip sẽ hạ pathspec xuống và có thể làm hỏng Airflow.
+# Tạo venv từ Python gốc /usr/python (không phải từ venv của Airflow).
+# Phiên bản dbt phải khớp dbt_eaglebank/requirements-dbt.txt
+USER root
+RUN /usr/python/bin/python3 -m venv /opt/dbt-venv \
+ && /opt/dbt-venv/bin/pip install --no-cache-dir \
+        "dbt-core==1.11.17" \
+        "dbt-postgres==1.11.0"
+# Trở lại user airflow như image gốc
+USER airflow

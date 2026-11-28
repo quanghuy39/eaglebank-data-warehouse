@@ -1,0 +1,3 @@
+# Script chạy trên Linux (trong container) luôn dùng kiểu xuống dòng LF,
+# kể cả khi checkout trên Windows (máy đang đặt core.autocrlf=true)
+*.sh text eol=lf

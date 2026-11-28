@@ -1,7 +1,7 @@
-"""Eagle National Bank: R2 (CSV thô) -> Neon schema staging.
+"""Eagle National Bank: R2 (CSV thô) -> Neon schema staging -> schema data_warehouse.
 
 Chạy tay (schedule=None). Mỗi lần chạy nạp lại toàn bộ, không incremental.
-Các script ETL nằm ở thư mục kho, được gắn vào container tại /opt/kho.
+Các script ETL và project dbt nằm ở thư mục kho, được gắn vào container tại /opt/kho.
 """
 from datetime import datetime, timedelta
 
@@ -9,14 +9,15 @@ from airflow.sdk import DAG
 from airflow.providers.standard.operators.bash import BashOperator
 
 ETL_DIR = "/opt/kho/etl"
+DBT_DIR = "/opt/kho/dbt_eaglebank"
 
 with DAG(
-    dag_id="eaglebank_raw_to_staging",
+    dag_id="eaglebank_raw_to_dw",
     schedule=None,                     # chỉ chạy khi bấm Trigger
     start_date=datetime(2026, 1, 1),
     catchup=False,
     max_active_runs=1,                 # không cho 2 lần nạp chồng nhau
-    tags=["staging"],
+    tags=["staging", "dbt"],
 ) as dag:
 
     # 1. Kiểm tra đủ 11 file CSV trên R2 (chỉ đọc).
@@ -47,7 +48,16 @@ with DAG(
         retry_delay=timedelta(minutes=1),
     )
 
-    check_r2_sources >> load_staging >> verify_staging
+    # 4. Dựng kho data_warehouse: seed + model + test (dbt build).
+    #    Có model hoặc test lỗi thì dbt trả mã lỗi khác 0 -> task FAILED -> DAG báo lỗi.
+    #    Không thử lại: test sai thì chạy lại vẫn sai.
+    #    Lệnh kết thúc bằng "build", không kết thúc bằng ".sh"
+    #    (nếu kết thúc bằng ".sh", Airflow sẽ coi đó là tên file template và báo lỗi).
+    dbt_build = BashOperator(
+        task_id="dbt_build",
+        bash_command=f"bash {DBT_DIR}/run_dbt.sh build",
+        retries=0,
+        execution_timeout=timedelta(minutes=20),   # quá 20 phút thì dừng và báo lỗi
+    )
 
-    # Sau này: thêm task dbt_build (ví dụ BashOperator chạy "dbt build")
-    # rồi nối vào cuối:  verify_staging >> dbt_build
+    check_r2_sources >> load_staging >> verify_staging >> dbt_build

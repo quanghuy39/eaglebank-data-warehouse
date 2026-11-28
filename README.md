@@ -12,16 +12,17 @@ flowchart LR
     DBT --> DW[("Neon<br/>schema data_warehouse")]
     DW --> PBI["Power BI"]
     AF["Airflow"] -. điều phối .-> DUCK
+    AF -. điều phối .-> DBT
 ```
 
-Hiện Airflow điều phối đoạn R2 → staging. Bước dbt được chạy tay.
+DAG `eaglebank_raw_to_dw` trên Airflow chạy toàn bộ luồng từ R2 tới schema `data_warehouse`: kiểm tra file trên R2, nạp staging, đối chiếu số dòng, rồi `dbt build`.
 
 ## Cấu trúc thư mục
 
 | Thư mục | Nội dung |
 |---|---|
-| `airflow/` | Dockerfile, docker-compose và DAG `eaglebank_raw_to_staging` |
-| `dbt_eaglebank/` | Project dbt: model dim/fact, seed, test và script `run_dbt.ps1` |
+| `airflow/` | Dockerfile, docker-compose và DAG `eaglebank_raw_to_dw` |
+| `dbt_eaglebank/` | Project dbt: model dim/fact, seed, test; script chạy `run_dbt.ps1` (Windows) và `run_dbt.sh` (trong container) |
 | `docs/` | Tài liệu thiết kế kho và các báo cáo đối chiếu |
 | `etl/` | Script Python: kiểm tra kết nối, nạp và đối chiếu dữ liệu staging |
 
@@ -100,20 +101,24 @@ Copy-Item airflow/.env.example airflow/.env   # chỉ cần khi chạy Airflow
 
 Mở hai file vừa tạo và thay các chỗ `<điền ...>` theo hướng dẫn trong comment.
 
-### Bước 2: Nạp dữ liệu vào staging
+### Bước 2: Nạp staging và dựng kho
 
-Chọn một trong hai cách. Mỗi lần chạy sẽ xóa và tạo lại toàn bộ các bảng staging.
+Chọn một trong hai cách. Mỗi lần chạy sẽ xóa và tạo lại toàn bộ bảng staging và bảng trong `data_warehouse`.
 
-**Cách 1: dùng Airflow**
+**Cách 1: dùng Airflow (chạy toàn bộ)**
 
 ```powershell
 cd airflow
 docker compose up -d --build
 ```
 
-Mở http://localhost:8081 (tài khoản đăng nhập khai báo trong `airflow/docker-compose.yaml`), rồi trigger DAG `eaglebank_raw_to_staging`.
+Mở http://localhost:8081 rồi trigger DAG `eaglebank_raw_to_dw`. Tài khoản đăng nhập khai báo trong `airflow/docker-compose.yaml`. Web UI chỉ mở cho chính máy này (`127.0.0.1`), máy khác trong mạng không truy cập được.
 
-**Cách 2: chạy script trực tiếp**
+DAG gồm 4 task: `check_r2_sources` → `load_staging` → `verify_staging` → `dbt_build`. dbt được cài sẵn trong image và ghi log vào `airflow/logs/dbt/`.
+
+**Cách 2: chạy tay trên Windows**
+
+Nạp staging:
 
 ```powershell
 pip install duckdb==2.0.0 python-dotenv==1.2.4
@@ -122,9 +127,7 @@ python etl/load_staging.py       # nạp 11 bảng staging
 python etl/verify_staging.py     # đối chiếu số dòng
 ```
 
-### Bước 3: Dựng kho dữ liệu bằng dbt
-
-Nếu đang ở thư mục `airflow/`, quay về thư mục gốc trước (`cd ..`).
+Dựng kho bằng dbt:
 
 ```powershell
 pip install -r dbt_eaglebank/requirements-dbt.txt
