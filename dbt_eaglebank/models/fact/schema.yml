@@ -1,0 +1,119 @@
+version: 2
+
+# Test cho 4 bảng fact.
+# unique + not_null: khóa chính.
+# relationships: mọi giá trị khóa ngoại phải tồn tại trong dim tương ứng.
+# not_null: khóa ngoại bắt buộc có giá trị (tất cả, trừ fct_transactions.order_id).
+models:
+  - name: fct_transactions
+    columns:
+      - name: trans_id
+        data_tests: [unique, not_null]
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_account'), field: account_id}
+      - name: client_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_retail_customer'), field: client_id}
+      - name: district_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_district'), field: district_id}
+      - name: trans_type_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_trans_type'), field: trans_type_key}
+      - name: order_id          # được phép NULL
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_order'), field: order_id}
+
+  - name: fct_loans_portfolio
+    columns:
+      - name: loan_snapshot_key
+        data_tests: [unique, not_null]
+      - name: loan_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_loan'), field: loan_id}
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: client_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_retail_customer'), field: client_id}
+      - name: district_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_district'), field: district_id}
+
+  - name: fct_luxury_loans
+    columns:
+      - name: loan_id           # vừa là PK vừa là FK
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_luxury_loan'), field: loan_id}
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: luxury_customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_luxury_customer'), field: luxury_customer_id}
+
+  - name: fct_crm_support
+    columns:
+      - name: complaint_id
+        data_tests: [unique, not_null]
+      - name: date_received_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: date_sent_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: client_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_retail_customer'), field: client_id}
+      - name: district_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_district'), field: district_id}
+      - name: crm_issue_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_crm_issue'), field: crm_issue_key}
+      - name: crm_channel_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_crm_channel'), field: crm_channel_key}

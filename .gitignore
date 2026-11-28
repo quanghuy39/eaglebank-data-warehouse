@@ -1,0 +1,28 @@
+# Bí mật: không bao giờ đưa lên GitHub
+.env
+**/.env
+*.env
+
+# Dữ liệu gốc (đã lưu trên Cloudflare R2, file quá lớn với GitHub)
+data/
+
+# Airflow
+airflow/logs/
+airflow/config/airflow.cfg
+airflow/plugins/__pycache__/
+
+# dbt
+dbt_eaglebank/target/
+dbt_eaglebank/logs/
+dbt_eaglebank/dbt_packages/
+dbt_eaglebank/.user.yml
+
+# Python
+__pycache__/
+*.pyc
+
+# Rác và cấu hình máy cá nhân
+*.log
+.vscode/
+.claude/settings.local.json
+~$*

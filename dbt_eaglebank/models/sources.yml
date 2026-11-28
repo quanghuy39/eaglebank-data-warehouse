@@ -1,0 +1,19 @@
+version: 2
+
+# 11 bảng staging do etl/load_staging.py nạp lên Neon. dbt chỉ đọc, không tạo các bảng này.
+# Dùng trong model: {{ source('staging', 'stg_trans') }}
+sources:
+  - name: staging
+    schema: staging
+    tables:
+      - name: stg_district
+      - name: stg_account
+      - name: stg_client
+      - name: stg_disposition
+      - name: stg_card
+      - name: stg_loan
+      - name: stg_trans
+      - name: stg_order
+      - name: stg_crm_events
+      - name: stg_call_center
+      - name: stg_luxury_loan

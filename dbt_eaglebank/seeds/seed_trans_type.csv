@@ -1,0 +1,15 @@
+type,operation,k_symbol,channel_type
+Debit,Cash Withdrawal,Unknown,Cash
+Debit,Cash Withdrawal,Household,Cash
+Debit,Cash Withdrawal,Insurance Payment,Cash
+Credit,Credit in Cash,Unknown,Cash
+Debit,Remittance to Another Bank,Household,Digital & Transfer
+Debit,Remittance to Another Bank,Unknown,Digital & Transfer
+Debit,Remittance to Another Bank,Insurance Payment,Digital & Transfer
+Debit,Remittance to Another Bank,Loan Payment,Digital & Transfer
+Credit,Collection from Another Bank,Unknown,Digital & Transfer
+Credit,Collection from Another Bank,Old Age Pension,Digital & Transfer
+Debit,Credit Card Withdrawal,Unknown,Card
+Credit,Interest Credited,Interest Credited,System
+Debit,Cash Withdrawal,Payment on Statement,System
+Debit,Cash Withdrawal,Sanction Interest,System

@@ -1,0 +1,12 @@
+# Cấu hình project dbt của kho dữ liệu Eagle National Bank
+name: eaglebank
+version: "1.0.0"
+profile: eaglebank          # tên profile khai báo trong profiles.yml
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+models:
+  eaglebank:
+    +materialized: table    # mặc định mọi model tạo thành bảng

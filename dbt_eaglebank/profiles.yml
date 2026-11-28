@@ -1,0 +1,15 @@
+# Thông tin kết nối Neon. KHÔNG ghi mật khẩu vào đây:
+# các biến DBT_PG_* do run_dbt.ps1 tạo ra từ kho/.env lúc chạy.
+eaglebank:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DBT_PG_HOST') }}"
+      port: "{{ env_var('DBT_PG_PORT') | as_number }}"
+      user: "{{ env_var('DBT_PG_USER') }}"
+      password: "{{ env_var('DBT_PG_PASSWORD') }}"
+      dbname: "{{ env_var('DBT_PG_DBNAME') }}"
+      sslmode: require
+      schema: data_warehouse    # schema đích của kho
+      threads: 4
